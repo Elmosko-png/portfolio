@@ -1,0 +1,32 @@
+{
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": [
+      "/assets/*",
+      "/favicon.svg",
+      "/*.{css,js,mjs,map,json,png,gif,ico,jpg,jpeg,svg,webp,txt,xml,woff,woff2,webmanifest}"
+    ]
+  },
+  "mimeTypes": {
+    ".js": "application/javascript",
+    ".mjs": "application/javascript",
+    ".svg": "image/svg+xml"
+  },
+  "routes": [
+    {
+      "route": "/about.html",
+      "redirect": "/",
+      "statusCode": 301
+    },
+    {
+      "route": "/projects.html",
+      "redirect": "/",
+      "statusCode": 301
+    },
+    {
+      "route": "/contact.html",
+      "redirect": "/",
+      "statusCode": 301
+    }
+  ]
+}
