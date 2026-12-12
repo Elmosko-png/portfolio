@@ -1,7 +1,14 @@
-# Deploys the portfolio to Azure Static Web Apps.
-#   PR into stage or main -> a temporary preview copy of the site (deleted when the PR closes)
-#   merge into stage      -> the "stage" environment (staging site)
-#   merge into main       -> production
+# Deploys the Vite portfolio to Azure Static Web Apps.
+#   pull request into stage or main -> a temporary preview (deleted when the PR closes)
+#   push to stage                    -> the named "stage" environment
+#   push to main                     -> production
+#
+# The deploy job runs `npm run build`, then the Static Web Apps action uploads `dist`
+# with skip_app_build. Vite copies public/staticwebapp.config.json into that folder.
+# The action is pinned to the current v1 branch. The v1 tag is a 2021 commit that
+# ignores deployment_environment, so a stage push would not reach the stage environment.
+# Until the repository secret AZURE_STATIC_WEB_APPS_API_TOKEN exists, the upload is
+# skipped and the Typecheck and build job is the check that should pass.
 
 name: Deploy to Azure Static Web Apps
 
@@ -12,9 +19,33 @@ on:
     types: [opened, synchronize, reopened, closed]
     branches: [main, stage]
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
+  verify:
+    if: github.event_name == 'push' || github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    name: Typecheck and build
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck and build
+        run: npm run build
+
   build_and_deploy:
-    # Run for every push, and for PRs that are still open
+    needs: verify
     if: github.event_name == 'push' || github.event.action != 'closed'
     runs-on: ubuntu-latest
     name: Build and deploy
@@ -22,26 +53,53 @@ jobs:
       - name: Check out the code
         uses: actions/checkout@v4
 
-      - name: Deploy to Azure
-        uses: Azure/static-web-apps-deploy@v1
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the site
+        run: npm run build
+
+      - name: Note whether Azure is connected
+        env:
+          HAS_AZURE_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN != '' }}
+        run: |
+          if [ "$HAS_AZURE_TOKEN" != "true" ]; then
+            echo "AZURE_STATIC_WEB_APPS_API_TOKEN is not set, so the next step will not upload the site."
+            echo "Connect a Static Web App and add that secret when you are ready. See README.md."
+          else
+            echo "Azure deployment token is set. The next step uploads dist."
+          fi
+
+      - name: Deploy dist to Azure
+        uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1
+        env:
+          SKIP_DEPLOY_ON_MISSING_SECRETS: true
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
-          repo_token: ${{ secrets.GITHUB_TOKEN }}  # lets the action comment the preview URL on the PR
+          repo_token: ${{ secrets.GITHUB_TOKEN }} # lets the action comment the preview URL on the PR
           action: upload
-          app_location: /         # the site's files are at the root of the repo
-          output_location: ""     # plain HTML: no build step, so no build output folder
+          app_location: dist # Vite's output, including staticwebapp.config.json
+          api_location: ""
+          output_location: "" # empty because skip_app_build uploads app_location as-is
           skip_app_build: true
-          # Pushes to stage go to a named "stage" environment; main (and PR previews) use the default rules
+          # Pushes to stage go to a named "stage" environment; main and PR previews use the default rules
           deployment_environment: ${{ github.event_name == 'push' && github.ref_name == 'stage' && 'stage' || '' }}
 
   close_pull_request:
-    # When a PR is closed or merged, delete its preview copy
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
     runs-on: ubuntu-latest
     name: Delete the PR preview
     steps:
       - name: Close preview environment
-        uses: Azure/static-web-apps-deploy@v1
+        uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1
+        env:
+          SKIP_DEPLOY_ON_MISSING_SECRETS: true
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
           action: close
