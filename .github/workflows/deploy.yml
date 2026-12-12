@@ -3,8 +3,10 @@
 #   push to stage                    -> the named "stage" environment
 #   push to main                     -> production
 #
-# The deploy job lets Azure (Oryx) run `npm run build` and publish the `dist` folder.
-# Vite copies public/staticwebapp.config.json into that folder during the build.
+# The deploy job runs `npm run build`, then the Static Web Apps action uploads `dist`
+# with skip_app_build. Vite copies public/staticwebapp.config.json into that folder.
+# The action is pinned to the current v1 branch. The v1 tag is a 2021 commit that
+# ignores deployment_environment, so a stage push would not reach the stage environment.
 # Until the repository secret AZURE_STATIC_WEB_APPS_API_TOKEN exists, the upload is
 # skipped and the Typecheck and build job is the check that should pass.
 
@@ -51,6 +53,18 @@ jobs:
       - name: Check out the code
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the site
+        run: npm run build
+
       - name: Note whether Azure is connected
         env:
           HAS_AZURE_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN != '' }}
@@ -59,22 +73,21 @@ jobs:
             echo "AZURE_STATIC_WEB_APPS_API_TOKEN is not set, so the next step will not upload the site."
             echo "Connect a Static Web App and add that secret when you are ready. See README.md."
           else
-            echo "Azure deployment token is set. The next step will build and deploy dist."
+            echo "Azure deployment token is set. The next step uploads dist."
           fi
 
-      - name: Build and deploy to Azure
-        uses: Azure/static-web-apps-deploy@v1
+      - name: Deploy dist to Azure
+        uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1
         env:
-          NODE_VERSION: "22"
           SKIP_DEPLOY_ON_MISSING_SECRETS: true
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
           repo_token: ${{ secrets.GITHUB_TOKEN }} # lets the action comment the preview URL on the PR
           action: upload
-          app_location: / # package.json and src/ live at the repo root
+          app_location: dist # Vite's output, including staticwebapp.config.json
           api_location: ""
-          output_location: dist # Vite writes the site here; path is relative to app_location
-          app_build_command: "npm run build"
+          output_location: "" # empty because skip_app_build uploads app_location as-is
+          skip_app_build: true
           # Pushes to stage go to a named "stage" environment; main and PR previews use the default rules
           deployment_environment: ${{ github.event_name == 'push' && github.ref_name == 'stage' && 'stage' || '' }}
 
@@ -84,7 +97,7 @@ jobs:
     name: Delete the PR preview
     steps:
       - name: Close preview environment
-        uses: Azure/static-web-apps-deploy@v1
+        uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1
         env:
           SKIP_DEPLOY_ON_MISSING_SECRETS: true
         with:

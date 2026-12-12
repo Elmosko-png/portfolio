@@ -130,13 +130,13 @@ The workflow reads that exact name. Until the secret exists, the deploy job skip
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| `app_location` | `/` | `package.json` and `src/` are at the repo root. |
+| Build | `npm ci` then `npm run build` | The workflow produces `dist` on Node 22 before upload. |
+| `app_location` | `dist` | This folder is the site. It includes `staticwebapp.config.json`. |
 | `api_location` | empty | This site has no Azure Functions API. |
-| `output_location` | `dist` | Vite writes the site here. The path is relative to `app_location`. |
-| `app_build_command` | `npm run build` | Typecheck, then `vite build`. |
-| Node | 22 | `NODE_VERSION` on the deploy step. |
+| `output_location` | empty | Required with `skip_app_build: true`. The action uploads `app_location` as-is. |
+| `skip_app_build` | `true` | The workflow already built the site. Azure does not run a second build. |
 
-Azure runs that build. `skip_app_build` stays off. A wrong `output_location` is the usual reason a deploy "succeeds" and the site is blank.
+The action is pinned to commit `4d27395796ac319302594769cfe812bd207490b1`, the current `v1` branch of `Azure/static-web-apps-deploy`. The `v1` tag points at a 2021 commit that ignores `deployment_environment`, so a push to `stage` would not reach the stage environment.
 
 `public/staticwebapp.config.json` is copied into `dist/` by Vite. It does three things:
 
