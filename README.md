@@ -62,7 +62,9 @@ Strings that should stay hidden until you have a real URL are empty (`""`):
 - `linkedInUrl` — example: `"https://www.linkedin.com/in/your-handle"`. The contact section and footer show LinkedIn only when this is set.
 - `resumeUrl` — put the file in `public/` (for example `public/resume.pdf`) and set `resumeUrl` to `"/resume.pdf"`. Files in `public/` are served from the site root.
 - A project's `href` — full URL for "View on GitHub" or "View project". `""` hides the link.
-- A project's `repository` — `"owner/name"` to show recent public commits. `""` skips the list. TenantForge uses `Elmosko-png/tenantforge`.
+- A project's `repository` — `"owner/name"` to show recent public commits. `""` skips the list, and skips the GitHub API call. TenantForge uses `Elmosko-png/tenantforge`. Leave this empty for a private repo.
+- A project's `details` — extra facts under the summary. `[]` hides the list.
+- A project's `note` — short line under those facts. `""` hides it. The note is plain text, not a link.
 
 To add another job, append an object to the `experience` array. To add a skill, append a string to the matching `skillGroups` list. The hero "Focus" list and the skills section both read `skillGroups`, so they stay in sync.
 
