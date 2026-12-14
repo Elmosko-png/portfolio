@@ -10,7 +10,7 @@ export function Projects() {
       id="projects"
       eyebrow="Projects"
       title="Selected work"
-      intro="A local AI assistant, a multi-tenant SaaS reference app, and a security outreach tool. MiniRADS loads its latest public commits from GitHub."
+      intro="A local AI assistant, a multi-tenant SaaS learning platform, and a security outreach tool. TenantForge loads its latest public commits from GitHub."
     >
       <div className="project-list">
         {profile.projects.map((project) => (

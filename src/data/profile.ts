@@ -125,14 +125,14 @@ export const profile: Profile = {
       repository: '',
     },
     {
-      id: 'minirads',
-      name: 'MiniRADS',
+      id: 'tenantforge',
+      name: 'TenantForge',
       summary:
-        'Standalone multi-tenant SaaS learning platform: one system many businesses can share, with each tenant’s data kept separate.',
+        'Standalone multi-tenant SaaS learning platform built from scratch: one system many businesses can share, with each tenant’s data kept separate.',
       status: 'In progress',
       tags: ['C#', 'ASP.NET Core', 'Azure Cosmos DB', 'Blazor', 'Stripe'],
-      href: 'https://github.com/Elmosko-png/minirads',
-      repository: 'Elmosko-png/minirads',
+      href: 'https://github.com/Elmosko-png/tenantforge',
+      repository: 'Elmosko-png/tenantforge',
     },
     {
       id: 'upbuildr',

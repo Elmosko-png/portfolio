@@ -24,7 +24,7 @@ src/
   App.tsx                  Composes the page sections.
   data/profile.ts          Name, contact links, experience, projects, skills.
   components/              One file per section, plus small shared pieces.
-  hooks/useRecentCommits.ts  Loads MiniRADS commits and tracks status.
+  hooks/useRecentCommits.ts  Loads TenantForge commits and tracks status.
   lib/githubCommits.ts     Builds the GitHub URL and parses the JSON.
   styles/global.css        Layout and the color palette.
 .github/workflows/deploy.yml
@@ -62,13 +62,13 @@ Strings that should stay hidden until you have a real URL are empty (`""`):
 - `linkedInUrl` — example: `"https://www.linkedin.com/in/your-handle"`. The contact section and footer show LinkedIn only when this is set.
 - `resumeUrl` — put the file in `public/` (for example `public/resume.pdf`) and set `resumeUrl` to `"/resume.pdf"`. Files in `public/` are served from the site root.
 - A project's `href` — full URL for "View on GitHub" or "View project". `""` hides the link.
-- A project's `repository` — `"owner/name"` to show recent public commits. `""` skips the list. MiniRADS uses `Elmosko-png/minirads`.
+- A project's `repository` — `"owner/name"` to show recent public commits. `""` skips the list. TenantForge uses `Elmosko-png/tenantforge`.
 
 To add another job, append an object to the `experience` array. To add a skill, append a string to the matching `skillGroups` list. The hero "Focus" list and the skills section both read `skillGroups`, so they stay in sync.
 
 ## Recent commits
 
-`RecentCommits` calls `useRecentCommits('Elmosko-png/minirads')`. The hook requests the public GitHub API from the browser (no token) and stores one of four states:
+`RecentCommits` calls `useRecentCommits('Elmosko-png/tenantforge')`. The hook requests the public GitHub API from the browser (no token) and stores one of four states:
 
 - **loading** — skeleton and "Loading recent commits…"
 - **ready** — up to five commits (first line of the message, short SHA, date)
@@ -157,7 +157,7 @@ Merge to `main`. The **Build and deploy** job installs dependencies, runs `npm r
 Open the production URL and check:
 
 - The hero reads Drew Morales, Backend & Cloud Developer (.NET, Azure, & AI Systems), US Citizen, Remote (UTC-4).
-- MiniRADS shows recent commits, or a clear error with **Try again** if GitHub is rate-limiting.
+- TenantForge shows recent commits, or a clear error with **Try again** if GitHub is rate-limiting.
 - Hard-refresh a path such as `/about.html` and confirm it lands on the home page.
 
 Custom domains are optional: Static Web App → **Custom domains** → add the name Azure shows you, then create the DNS record at your registrar.
