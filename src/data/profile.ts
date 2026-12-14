@@ -11,6 +11,9 @@
  *
  * A project `href` of "" hides its link. A project `repository` of ""
  * skips the GitHub commits list. `repository` looks like "owner/name".
+ * Leave `repository` empty for a private project so the page does not
+ * call the GitHub API. `details` of [] hides the extra facts.
+ * `note` of "" hides the note.
  */
 
 export type SkillGroup = {
@@ -30,6 +33,10 @@ export type Project = {
   href: string;
   /** GitHub "owner/name" whose public commits are listed. "" skips that list. */
   repository: string;
+  /** Extra facts under the summary. [] hides the list. */
+  details: readonly string[];
+  /** Short note under the facts. "" hides it. Not a link. */
+  note: string;
 };
 
 export type ExperienceRole = {
@@ -92,7 +99,8 @@ export const profile: Profile = {
   resumeUrl: '',
   contactIntro:
     "Tell me what you're trying to build or fix, and I'll reply in plain English with how I'd approach it.",
-  githubBlurb: 'All my code is public, including the full history of every change.',
+  githubBlurb:
+    'Public repositories include the full history of every change. Some projects stay private.',
   contactPrompts: [
     'What your business does',
     'What you need built or fixed',
@@ -118,11 +126,20 @@ export const profile: Profile = {
       id: 'coqui',
       name: 'COQUI',
       summary:
-        'Local multi-expert AI assistant running on an RTX 3090 with multi-expert routing, persistent memory, and voice. Tool integrations cover Gmail, Calendar, and Spotify, along with a from-scratch PyTorch neural net and LoRA fine-tuning.',
+        'Local AI agent written in stdlib-only Python. It runs Qwen3.6-35B-A3B (mixture-of-experts) locally through Ollama on an RTX 3090 Ubuntu box.',
       status: '',
-      tags: ['Python', 'PyTorch', 'Ollama', 'LoRA', 'Linux systemd'],
+      tags: ['Python', 'Ollama', 'systemd', 'Tailscale'],
       href: '',
       repository: '',
+      details: [
+        'Reusable skills, and resumable runs that pause and resume across human-approval gates.',
+        'Loop guard, and an approval-gated edit_file tool with layered fuzzy matching.',
+        'Context budgeting against the context Ollama actually serves, and importance-aware memory retention.',
+        'Sandboxed coding benchmark: 26 tasks isolated with bubblewrap. The local model scored 23/26 on the first try and 26/26 with one retry.',
+        '1,114 automated tests passing.',
+        'Deployed as a systemd service reached over Tailscale with TLS, with a one-command rollback.',
+      ],
+      note: 'Private repo, live demo available on request.',
     },
     {
       id: 'tenantforge',
@@ -133,6 +150,8 @@ export const profile: Profile = {
       tags: ['C#', 'ASP.NET Core', 'Azure Cosmos DB', 'Blazor', 'Stripe'],
       href: 'https://github.com/Elmosko-png/tenantforge',
       repository: 'Elmosko-png/tenantforge',
+      details: [],
+      note: '',
     },
     {
       id: 'upbuildr',
@@ -143,6 +162,8 @@ export const profile: Profile = {
       tags: ['Python'],
       href: '',
       repository: '',
+      details: [],
+      note: '',
     },
   ],
   skillGroups: [

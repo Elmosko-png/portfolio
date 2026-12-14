@@ -10,7 +10,7 @@ export function Projects() {
       id="projects"
       eyebrow="Projects"
       title="Selected work"
-      intro="A local AI assistant, a multi-tenant SaaS learning platform, and a security outreach tool. TenantForge loads its latest public commits from GitHub."
+      intro="A local AI agent, a multi-tenant SaaS learning platform, and a security outreach tool. TenantForge loads its latest public commits from GitHub."
     >
       <div className="project-list">
         {profile.projects.map((project) => (
@@ -34,6 +34,14 @@ function ProjectCard({ project }: { project: Project }) {
           {project.status ? <span className="status">{project.status}</span> : null}
         </div>
         <p>{project.summary}</p>
+        {project.details.length > 0 ? (
+          <ul className="project-points">
+            {project.details.map((detail) => (
+              <li key={detail}>{detail}</li>
+            ))}
+          </ul>
+        ) : null}
+        {project.note.trim() ? <p className="project-note">{project.note}</p> : null}
         {live ? <TagList tags={project.tags} /> : null}
         {href ? (
           <ExternalLink className="text-link" href={href}>
